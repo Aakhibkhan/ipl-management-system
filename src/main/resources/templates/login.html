@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Document metadata and responsive viewport settings -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | IPL Dashboard</title>
+    
+    <!-- External CSS dependencies -->
+    <!-- Bootstrap 5 CSS framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Poppins font family -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS styles -->
+    <style>
+        /* CSS variables for consistent theming */
+        :root {
+            --primary-color: #2c3e50;      /* Dark blue primary brand color */
+            --secondary-color: #e74c3c;    /* Red accent color for actions */
+            --accent-color: #f39c12;       /* Orange secondary accent color */
+            --light-accent: #3498db;       /* Light blue complementary color */
+            --dark-color: #1a252f;         /* Dark shade for headers */
+            --light-color: #ecf0f1;        /* Light background color */
+        }
+        
+        /* Base page styling with semi-transparent overlay */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.9)), 
+                        url('https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1200&q=80') no-repeat center center fixed;
+            background-size: cover;
+        }
+        
+        /* Login container with fade-in animation */
+        .login-container {
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        
+        /* Login card styling with hover effects */
+        .login-card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        /* Form input styling */
+        .form-control {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            transition: all 0.3s;
+        }
+        
+        /* Login button styling */
+        .btn-login {
+            background-color: var(--secondary-color);
+            border: none;
+            padding: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        /* Social login buttons container */
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        /* Animation for fade-in effect */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Mobile responsiveness adjustments */
+        @media (max-width: 576px) {
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .login-container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Main page container -->
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <!-- Login container with animation -->
+            <div class="login-container">
+                <!-- Login card component -->
+                <div class="login-card card">
+                    <!-- Card header with branding -->
+                    <div class="card-header text-white text-center">
+                        <h3><i class="fas fa-cricket me-2"></i> IPL Dashboard Login</h3>
+                    </div>
+                    
+                    <!-- Card body containing the form -->
+                    <div class="card-body">
+                        <!-- Error message display (Thymeleaf conditional) -->
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert" th:text="${error}">
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        
+                        <!-- Success message display (Thymeleaf conditional) -->
+                        <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert" th:text="${message}">
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        
+                        <!-- Login form with POST action -->
+                        <form th:action="@{/login}" method="post">
+                            <!-- Username input field with icon -->
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter your username" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Password input field with icon -->
+                            <div class="mb-4">
+                                <label for="password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                                </div>
+                                
+                            </div>
+                            
+                            <!-- Login submit button -->
+                            <div class="d-grid mb-3">
+                                <button type="submit" class="btn btn-login btn-primary">
+                                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                                </button>
+                            </div>
+                            
+                            
+                            
+                            <!-- Divider for alternative login options -->
+                            <div class="divider">OR</div>
+                            
+                            <!-- Social login options -->
+                            <div class="social-login">
+                                <!-- Google login option -->
+                                <a href="#" class="social-btn google" title="Login with Google">
+                                    <i class="fab fa-google"></i>
+                                </a>
+                                <!-- Facebook login option -->
+                                <a href="#" class="social-btn facebook" title="Login with Facebook">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <!-- Twitter login option -->
+                                <a href="#" class="social-btn twitter" title="Login with Twitter">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                            </div>
+                        </form>
+                        
+                        <!-- Registration prompt -->
+                        <div class="mt-4 text-center">
+                            <p class="mb-0 text-muted">Don't have an account? <a th:href="@{/register}" class="register-link">Register here</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript dependencies -->
+<!-- Bootstrap JS bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JavaScript for form animations -->
+<script>
+    // Initialize animations when DOM is fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        // Select all form input elements and login button
+        const formElements = document.querySelectorAll('.form-control, .btn-login');
+        
+        // Animate each element with staggered delay
+        formElements.forEach((element, index) => {
+            // Set initial hidden state
+            element.style.opacity = 0;
+            element.style.transform = 'translateY(10px)';
+            // Apply transition with incremental delay
+            element.style.transition = `all 0.4s ease ${index * 0.1}s`;
+            
+            // Trigger animation after short delay
+            setTimeout(() => {
+                element.style.opacity = 1;
+                element.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    });
+</script>
+</body>
+</html>

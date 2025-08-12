@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- Reusable navigation bar component with dark theme -->
+    <!-- Attributes: sticky positioning, bottom margin, responsive collapse -->
+    <nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top mb-4">
+        <div class="container">
+            <!-- Branding element with home page link -->
+            <!-- Includes trophy icon from Bootstrap Icons -->
+            <a class="navbar-brand" th:href="@{/home}">
+                <i class="bi bi-trophy me-2"></i>
+                IPL Dashboard
+            </a>
+            
+            <!-- User profile controls container -->
+            <!-- Aligned to right using flex utilities -->
+            <div class="d-flex">
+                <!-- Dropdown menu component -->
+                <div class="dropdown">
+                    <!-- Dropdown toggle button -->
+                    <!-- Responsive: hides text on extra small screens -->
+                    <button class="btn btn-outline-light dropdown-toggle" type="button" 
+                            id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <span class="d-none d-sm-inline">Profile</span>
+                    </button>
+                    
+                    <!-- Dropdown menu content -->
+                    <!-- Positioned at end of container -->
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <!-- User profile navigation item -->
+                        <li><a class="dropdown-item" th:href="@{/profile}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                        
+                        <!-- Application settings navigation item -->
+                        <li><a class="dropdown-item" th:href="@{/settings}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                        
+                        <!-- Visual separator between menu sections -->
+                        <li><hr class="dropdown-divider"></li>
+                        
+                        <!-- Logout action with danger color styling -->
+                        <li><a class="dropdown-item text-danger" th:href="@{/logout}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>

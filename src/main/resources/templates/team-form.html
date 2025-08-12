@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Dynamic title based on whether we're editing or adding a team -->
+    <title th:text="${team.id} != null ? 'Edit Team' : 'Add Team'">Team Form</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Poppins font family -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS variables for consistent theming */
+        :root {
+            --primary-color: #2c3e50;      /* Dark blue - professional base */
+            --secondary-color: #e74c3c;    /* Red - IPL accent color */
+            --accent-color: #f39c12;       /* Orange - cricket ball color */
+            --light-accent: #3498db;       /* Light blue - complementary */
+            --dark-color: #1a252f;         /* Darker shade */
+            --light-color: #ecf0f1;        /* Light background */
+            --border-color: #e2e8f0;       /* Soft border color */
+        }
+        
+        /* Base body styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #2d3748;
+        }
+        
+        /* Navbar styling */
+        .navbar {
+            background-color: var(--dark-color) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Navbar brand logo/text */
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Icon color in navbar */
+        .navbar-brand i {
+            color: var(--accent-color);
+        }
+        
+        /* Main form container */
+        .team-form-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        /* Form header with underline effect */
+        .team-form-header {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 2rem;
+            position: relative;
+            padding-bottom: 0.75rem;
+        }
+        
+        /* Header underline pseudo-element */
+        .team-form-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-color);
+            border-radius: 2px;
+        }
+        
+        /* Form styling */
+        .team-form {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Form label styling */
+        .form-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+        
+        /* Input field styling */
+        .form-control {
+            padding: 0.85rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        /* Input focus state */
+        .form-control:focus {
+            border-color: var(--light-accent);
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.2);
+        }
+        
+        /* Save button styling */
+        .btn-save {
+            background-color: var(--secondary-color);
+            border: none;
+            padding: 0.85rem 2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.2);
+        }
+        
+        /* Save button hover state */
+        .btn-save:hover {
+            background-color: #c53030;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(229, 62, 62, 0.3);
+        }
+        
+        /* Cancel button styling */
+        .btn-cancel {
+            border-radius: 10px;
+            padding: 0.85rem 2rem;
+            transition: all 0.3s;
+            border-width: 2px;
+            font-weight: 600;
+        }
+        
+        /* Cancel button hover state */
+        .btn-cancel:hover {
+            transform: translateY(-3px);
+            background-color: #edf2f7;
+        }
+        
+        /* Validation error messages */
+        .invalid-feedback {
+            font-size: 0.85rem;
+            color: #e53e3e;
+        }
+        
+        /* Invalid input styling */
+        .was-validated .form-control:invalid, 
+        .form-control.is-invalid {
+            border-color: #e53e3e;
+            padding-right: calc(1.5em + 0.75rem);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+        
+        /* Valid input styling */
+        .was-validated .form-control:valid,
+        .form-control.is-valid {
+            border-color: #38a169;
+            padding-right: calc(1.5em + 0.75rem);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+        
+        /* Responsive styles for medium screens */
+        @media (max-width: 768px) {
+            .team-form {
+                padding: 1.75rem;
+            }
+            
+            .team-form-header {
+                font-size: 1.75rem;
+            }
+        }
+        
+        /* Responsive styles for small screens */
+        @media (max-width: 576px) {
+            .team-form {
+                padding: 1.5rem;
+            }
+            
+            /* Full width buttons on mobile */
+            .btn-save, .btn-cancel {
+                width: 100%;
+                margin-bottom: 1rem;
+            }
+            
+            /* Stack form actions vertically */
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/home}">
+                <i class="fas fa-cricket me-2"></i> IPL Dashboard
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="ms-auto d-flex">
+                    <!-- Back to teams button -->
+                    <a th:href="@{/teams}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Teams
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main form container -->
+    <div class="container team-form-container">
+        <!-- Dynamic header based on add/edit mode -->
+        <h2 class="team-form-header" th:text="${team.id} != null ? 'Edit Team Details' : 'Add New Team'"></h2>
+        
+        <!-- Team form with Thymeleaf bindings -->
+        <form th:action="@{/teams/save}" th:object="${team}" method="post" class="needs-validation team-form" novalidate>
+            <!-- Hidden field for team ID -->
+            <input type="hidden" th:field="*{id}"/>
+            
+            <!-- Team name input -->
+            <div class="mb-4">
+                <label class="form-label">Team Name</label>
+                <input type="text" th:field="*{teamName}" class="form-control" placeholder="Enter team name" required>
+                <div class="invalid-feedback">Please provide a valid team name.</div>
+            </div>
+            
+            <!-- Captain name input -->
+            <div class="mb-4">
+                <label class="form-label">Captain Name</label>
+                <input type="text" th:field="*{captainName}" class="form-control" placeholder="Enter captain's name" required>
+                <div class="invalid-feedback">Please provide the captain's name.</div>
+            </div>
+            
+            <!-- Trophies won input -->
+            <div class="mb-4">
+                <label class="form-label">Trophies Won</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-trophy"></i></span>
+                    <input type="number" th:field="*{trophies}" class="form-control" placeholder="Enter number of trophies" min="0" required>
+                </div>
+                <div class="invalid-feedback">Please provide a valid number of trophies.</div>
+            </div>
+            
+            <!-- Form action buttons -->
+            <div class="d-flex justify-content-end form-actions">
+                <button type="submit" class="btn btn-save me-3">
+                    <i class="fas fa-save me-2"></i> Save Team
+                </button>
+                <a th:href="@{/teams}" class="btn btn-cancel">
+                    <i class="fas fa-times me-2"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript for form interactions -->
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Client-side form validation
+            (() => {
+                'use strict'
+                const forms = document.querySelectorAll('.needs-validation')
+                Array.from(forms).forEach(form => {
+                    form.addEventListener('submit', event => {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+            })();
+            
+            // Add animation to form elements for better UX
+            const formElements = document.querySelectorAll('.form-control, .btn');
+            
+            formElements.forEach((element, index) => {
+                element.style.opacity = 0;
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = `all 0.4s ease ${index * 0.1}s`;
+                
+                setTimeout(() => {
+                    element.style.opacity = 1;
+                    element.style.transform = 'translateY(0)';
+                }, 100);
+            });
+            
+            // Add click effect to buttons
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    this.style.transform = 'translateY(1px)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(0)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

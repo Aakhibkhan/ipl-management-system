@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Meta tags for character encoding and responsive viewport -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPL Dashboard - Home</title>
+    
+    <!-- External CSS dependencies -->
+    <!-- Bootstrap 5 CSS framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Google Fonts - Poppins font family -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS styles -->
+    <style>
+        /* CSS variables for consistent theming */
+        :root {
+            --primary-color: #2c3e50;      /* Dark blue - primary brand color */
+            --secondary-color: #e74c3c;    /* Red - accent color for actions */
+            --accent-color: #f39c12;       /* Orange - secondary accent color */
+            --light-accent: #3498db;       /* Light blue - complementary color */
+            --dark-color: #1a252f;         /* Dark shade for navigation/footer */
+            --light-color: #ecf0f1;        /* Light background color */
+            --success-color: #27ae60;      /* Green for positive indicators */
+        }
+        
+        /* Base body styling */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-color);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Navigation bar styling */
+        .navbar {
+            background-color: var(--dark-color) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 0.8rem 0;
+        }
+        
+        /* Hero section with gradient background and overlay */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
+            color: white;
+            padding: 6rem 0 5rem;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Card component styling */
+        .card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* Stats card specific styling */
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: all 0.3s;
+            border-top: 4px solid var(--light-accent);
+        }
+        
+        /* Footer styling */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 3rem 0 1.5rem;
+        }
+        
+        /* Responsive design adjustments */
+        @media (max-width: 992px) {
+            /* Medium screen adjustments */
+            .hero-section h1 {
+                font-size: 2.4rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            /* Tablet adjustments */
+            .hero-section {
+                padding: 4rem 0;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            /* Mobile adjustments */
+            .hero-section {
+                padding: 3rem 0;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main navigation bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <!-- Brand logo with icon -->
+            <a class="navbar-brand" th:href="@{/home}">
+                <i class="fas fa-cricket me-2"></i>
+                IPL Dashboard
+            </a>
+            
+            <!-- Mobile menu toggle button -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <!-- Navigation menu items -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="ms-auto d-flex">
+                    <!-- Login button -->
+                    <a th:href="@{/login}" class="btn btn-outline-light me-2">
+                        <i class="fas fa-sign-in-alt me-1"></i> Login
+                    </a>
+                    <!-- Registration button -->
+                    <a th:href="@{/register}" class="btn btn-primary">
+                        <i class="fas fa-user-plus me-1"></i> Register
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero banner section -->
+    <section class="hero-section text-center mb-5">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-4">IPL Team Management System</h1>
+            <p class="lead mb-5">Professional dashboard for managing IPL teams, players, and match statistics with real-time analytics</p>
+            <!-- Call-to-action buttons -->
+            <div class="d-flex justify-content-center gap-3 hero-buttons">
+                <a th:href="@{/teams}" class="btn btn-light btn-lg">
+                    <i class="fas fa-users me-2"></i> View Teams
+                </a>
+                <a th:href="@{/login}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-chart-line me-2"></i> View Stats
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team listing section -->
+    <section class="container mb-5">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Featured Teams</h2>
+            <p class="text-muted">Explore the top performing teams of the season</p>
+        </div>
+        <div class="row g-4">
+            <!-- Team cards (dynamically generated from backend data) -->
+            <div class="col-lg-3 col-md-6" th:each="team : ${teams}">
+                <div class="card team-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${team.teamName}">Team Name</h5>
+                        <!-- Team details -->
+                        <p class="card-text mb-1">
+                            <strong><i class="fas fa-user-tie me-2 text-secondary"></i>Captain:</strong> 
+                            <span th:text="${team.captainName}">Captain Name</span>
+                        </p>
+                        <p class="card-text">
+                            <strong><i class="fas fa-trophy me-2 text-warning"></i>Trophies:</strong> 
+                            <span th:text="${team.trophies}">0</span>
+                        </p>
+                        
+                        <!-- Team action buttons -->
+                        <div class="team-actions mt-3">
+                            <a th:href="@{/teams/{id}(id=${team.id})}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            <a th:href="@{/teams/status/{id}(id=${team.id})}" 
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-graph-up"></i> Stats
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key features section -->
+    <section class="container mb-5">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Key Features</h2>
+            <p class="text-muted">Everything you need to manage IPL teams effectively</p>
+        </div>
+        <div class="row g-4">
+            <!-- Feature cards -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card feature-card p-4 h-100">
+                    <div class="feature-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3 class="h4">Team Management</h3>
+                    <p class="text-muted">Comprehensive tools for managing team rosters, player details, and administrative functions.</p>
+                    <a href="#" class="btn btn-link ps-0 text-decoration-none">Learn more <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            </div>
+            <!-- Additional feature cards... -->
+        </div>
+    </section>
+
+    <!-- Statistics preview section -->
+    <section class="container mb-5">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Current Season Highlights</h2>
+            <p class="text-muted">Key statistics from the ongoing tournament</p>
+        </div>
+        <div class="row g-4">
+            <!-- Statistic cards -->
+            <div class="col-lg-3 col-md-6">
+                <div class="stats-card">
+                    <div class="mb-3">
+                        <i class="fas fa-users fa-2x text-primary"></i>
+                    </div>
+                    <h2 class="mb-2">8</h2>
+                    <p class="text-uppercase small">Teams</p>
+                </div>
+            </div>
+            <!-- Additional statistic cards... -->
+        </div>
+    </section>
+
+    <!-- Call-to-action section -->
+    <section class="py-5 bg-light">
+        <div class="container text-center py-4">
+            <h2 class="mb-4">Ready to get started?</h2>
+            <p class="lead mb-4">Join thousands of cricket enthusiasts managing their teams with our platform</p>
+            <div class="d-flex justify-content-center gap-3">
+                <!-- Primary action buttons -->
+                <a th:href="@{/register}" class="btn btn-primary btn-lg px-4">
+                    <i class="fas fa-user-plus me-2"></i> Register Now
+                </a>
+                <a th:href="@{/login}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer section -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <!-- Footer columns -->
+                <div class="col-lg-4 mb-4">
+                    <h5 class="mb-3"><i class="fas fa-cricket me-2"></i> IPL Dashboard</h5>
+                    <p class="small">The premier platform for IPL team management and analytics.</p>
+                    <!-- Social media links -->
+                    <div class="footer-links">
+    <!-- Official IPL Social Media -->
+    <a href="https://twitter.com/IPL" target="_blank"><i class="fab fa-twitter"></i></a>
+    <a href="https://www.facebook.com/IPL" target="_blank"><i class="fab fa-facebook-f"></i></a>
+    <a href="https://www.instagram.com/iplt20/" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://in.linkedin.com/company/indian-premier-league-india" target="_blank"><i class="fab fa-linkedin-in"></i>
+</a>
+</div>
+                </div>
+                <!-- Additional footer columns... -->
+            </div>
+            <hr class="my-4 bg-light">
+            <!-- Copyright notice -->
+            <div class="text-center small">
+                <p class="mb-0">© 2023 IPL Dashboard. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript dependencies -->
+    <!-- Bootstrap JS bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Initialize animations when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stats cards when they come into view
+            const statsCards = document.querySelectorAll('.stats-card');
+            
+            // Create Intersection Observer for scroll animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            // Set initial state and observe each card
+            statsCards.forEach(card => {
+                card.style.opacity = 0;
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.6s ease';
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

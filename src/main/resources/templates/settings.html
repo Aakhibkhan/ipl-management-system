@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Document metadata including character encoding and responsive viewport settings -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings | IPL Dashboard</title>
+    
+    <!-- External CSS dependencies -->
+    <!-- Bootstrap 5 CSS framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Poppins font family -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS styles -->
+    <style>
+        /* CSS variables for consistent theming throughout the application */
+        :root {
+            --primary-color: #2c3e50;      /* Primary brand color - dark blue */
+            --secondary-color: #e74c3c;    /* Secondary brand color - red */
+            --accent-color: #f39c12;       /* Accent color - orange */
+            --light-accent: #3498db;       /* Light accent color - blue */
+            --dark-color: #1a252f;         /* Dark color for headers */
+            --light-color: #ecf0f1;        /* Light background color */
+            --border-color: #e2e8f0;       /* Border color for UI elements */
+        }
+        
+        /* Base page styling with flex layout */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #2d3748;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Main settings container styling */
+        .settings-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            flex: 1;
+        }
+        
+        /* Settings card with subtle shadow and border */
+        .settings-card {
+            border: none;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Form input styling with focus states */
+        .form-control {
+            padding: 0.85rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        /* Save button styling with hover effects */
+        .btn-save {
+            background-color: var(--secondary-color);
+            border: none;
+            padding: 0.85rem 2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.2);
+        }
+        
+        /* Password strength meter styling */
+        .password-strength {
+            height: 4px;
+            background-color: #e2e8f0;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+        
+        /* Responsive design adjustments */
+        @media (max-width: 768px) {
+            /* Tablet view adjustments */
+            .card-body {
+                padding: 1.75rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            /* Mobile view adjustments */
+            .btn-save {
+                width: 100%;
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation bar inclusion -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Main settings content container -->
+    <div class="container settings-container">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <!-- Settings card component -->
+                <div class="settings-card card">
+                    <!-- Card header with title and icon -->
+                    <div class="card-header text-white">
+                        <h3><i class="fas fa-cog"></i> Account Settings</h3>
+                    </div>
+                    
+                    <!-- Card body containing settings form -->
+                    <div class="card-body">
+                        <!-- Account settings form -->
+                        <form id="settingsForm">
+                            <!-- Email address field -->
+                            <div class="mb-4">
+                                <label class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input type="email" class="form-control" value="user@example.com" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Current password field -->
+                            <div class="mb-3">
+                                <label class="form-label">Current Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="currentPassword" placeholder="Enter current password" required>
+                                </div>
+                            </div>
+                            
+                            <!-- New password field with strength meter -->
+                            <div class="mb-3">
+                                <label class="form-label">New Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                    <input type="password" class="form-control" id="newPassword" placeholder="Enter new password">
+                                </div>
+                                <!-- Password strength indicator -->
+                                <div class="password-strength mt-2">
+                                    <div class="strength-meter" id="passwordStrength"></div>
+                                </div>
+                                <!-- Password feedback text -->
+                                <div class="password-feedback" id="passwordFeedback"></div>
+                                <!-- Password requirements checklist -->
+                                <ul class="password-requirements">
+                                    <li id="lengthReq">At least 8 characters</li>
+                                    <li id="numberReq">Contains a number</li>
+                                    <li id="specialReq">Contains a special character</li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Confirm new password field -->
+                            <div class="mb-4">
+                                <label class="form-label">Confirm New Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm new password">
+                                </div>
+                                <!-- Password match error message -->
+                                <div class="invalid-feedback d-none" id="passwordMatchError">
+                                    Passwords do not match
+                                </div>
+                            </div>
+                            
+                            <!-- Form submission button -->
+                            <div class="d-flex justify-content-end mt-4">
+                                <button type="submit" class="btn btn-save">
+                                    <i class="fas fa-save me-2"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript dependencies -->
+    <!-- Bootstrap JS bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Initialize when DOM content is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM element references
+            const newPassword = document.getElementById('newPassword');
+            const passwordStrength = document.getElementById('passwordStrength');
+            const passwordFeedback = document.getElementById('passwordFeedback');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const passwordMatchError = document.getElementById('passwordMatchError');
+            
+            // Password requirements elements
+            const lengthReq = document.getElementById('lengthReq');
+            const numberReq = document.getElementById('numberReq');
+            const specialReq = document.getElementById('specialReq');
+            
+            // Event listener for password input changes
+            newPassword.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+                
+                // Validate password length requirement
+                if (password.length >= 8) {
+                    strength += 1;
+                    lengthReq.classList.add('valid');
+                } else {
+                    lengthReq.classList.remove('valid');
+                }
+                
+                // Validate number requirement
+                if (/\d/.test(password)) {
+                    strength += 1;
+                    numberReq.classList.add('valid');
+                } else {
+                    numberReq.classList.remove('valid');
+                }
+                
+                // Validate special character requirement
+                if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) {
+                    strength += 1;
+                    specialReq.classList.add('valid');
+                } else {
+                    specialReq.classList.remove('valid');
+                }
+                
+                // Update visual strength meter
+                updateStrengthMeter(strength, password.length);
+                
+                // Check password match confirmation
+                checkPasswordMatch();
+            });
+            
+            // Event listener for password confirmation changes
+            confirmPassword.addEventListener('input', checkPasswordMatch);
+            
+            // Function to check password match
+            function checkPasswordMatch() {
+                if (newPassword.value && confirmPassword.value) {
+                    if (newPassword.value !== confirmPassword.value) {
+                        confirmPassword.classList.add('is-invalid');
+                        passwordMatchError.classList.remove('d-none');
+                    } else {
+                        confirmPassword.classList.remove('is-invalid');
+                        passwordMatchError.classList.add('d-none');
+                    }
+                } else {
+                    confirmPassword.classList.remove('is-invalid');
+                    passwordMatchError.classList.add('d-none');
+                }
+            }
+            
+            // Function to update password strength meter
+            function updateStrengthMeter(strength, length) {
+                const width = (strength / 3) * 100;
+                passwordStrength.style.width = width + '%';
+                
+                // Update colors and feedback based on strength
+                if (length === 0) {
+                    passwordStrength.style.backgroundColor = '#e2e8f0';
+                    passwordFeedback.textContent = '';
+                } else if (strength === 0) {
+                    passwordStrength.style.backgroundColor = '#e53e3e';
+                    passwordFeedback.textContent = 'Very weak';
+                    passwordFeedback.style.color = '#e53e3e';
+                } else if (strength === 1) {
+                    passwordStrength.style.backgroundColor = '#f6ad55';
+                    passwordFeedback.textContent = 'Weak';
+                    passwordFeedback.style.color = '#f6ad55';
+                } else if (strength === 2) {
+                    passwordStrength.style.backgroundColor = '#68d391';
+                    passwordFeedback.textContent = 'Good';
+                    passwordFeedback.style.color = '#68d391';
+                } else {
+                    passwordStrength.style.backgroundColor = '#38a169';
+                    passwordFeedback.textContent = 'Strong';
+                    passwordFeedback.style.color = '#38a169';
+                }
+            }
+            
+            // Form submission handler
+            document.getElementById('settingsForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validate password match before submission
+                if (newPassword.value && newPassword.value !== confirmPassword.value) {
+                    return;
+                }
+                
+                // Simulate successful form submission
+                alert('Settings saved successfully!');
+            });
+            
+            // Add animation to form elements
+            animateFormElements();
+            
+            // Function to animate form elements on load
+            function animateFormElements() {
+                const formElements = document.querySelectorAll('.form-control, .btn-save');
+                
+                formElements.forEach((element, index) => {
+                    element.style.opacity = 0;
+                    element.style.transform = 'translateY(20px)';
+                    element.style.transition = `all 0.5s ease ${index * 0.1}s`;
+                    
+                    setTimeout(() => {
+                        element.style.opacity = 1;
+                        element.style.transform = 'translateY(0)';
+                    }, 100);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Document metadata including character encoding and responsive viewport settings -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | IPL Dashboard</title>
+    
+    <!-- External CSS dependencies -->
+    <!-- Bootstrap 5 CSS framework -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome for icon set -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Poppins font family -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS styles -->
+    <style>
+        /* CSS variables for consistent theming throughout the application */
+        :root {
+            --primary-color: #1a365d;      /* Primary brand color - dark blue */
+            --secondary-color: #e53e3e;    /* Secondary brand color - red */
+            --accent-color: #dd6b20;       /* Accent color - orange */
+            --light-accent: #3182ce;       /* Light accent color - blue */
+            --dark-color: #2d3748;         /* Dark color for headers */
+            --light-color: #f7fafc;        /* Light background color */
+            --success-color: #38a169;      /* Success indicator color */
+            --border-color: #e2e8f0;       /* Border color for elements */
+        }
+        
+        /* Base page styling with flex layout */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-color);
+            color: #2d3748;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Main profile container styling */
+        .profile-container {
+            max-width: 800px;
+            margin: 3rem auto;
+            flex: 1;
+        }
+        
+        /* Profile card with shadow and border */
+        .profile-card {
+            border: none;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Form input styling */
+        .form-control {
+            padding: 0.85rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        /* Primary action button styling */
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border: none;
+            padding: 0.85rem 2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.2);
+        }
+        
+        /* Statistics section styling */
+        .profile-stats {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2.5rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+        
+        /* Responsive design adjustments */
+        @media (max-width: 768px) {
+            /* Tablet view adjustments */
+            .profile-info {
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            /* Mobile view adjustments */
+            .btn-primary, .btn-outline-secondary {
+                padding: 0.75rem 1.5rem;
+                width: 100%;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation bar inclusion -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Main profile content container -->
+    <div class="container profile-container">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <!-- Profile card component -->
+                <div class="profile-card card">
+                    <!-- Card header with title -->
+                    <div class="card-header text-white">
+                        <h3><i class="fas fa-user-circle"></i> My Profile</h3>
+                    </div>
+                    
+                    <!-- Card body containing profile content -->
+                    <div class="card-body">
+                        <!-- Profile avatar section -->
+                        <div class="text-center mb-4">
+                            <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle" 
+                                 style="width: 100px; height: 100px; background-color: #edf2f7;">
+                                <i class="fas fa-user fa-3x" style="color: var(--primary-color);"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile information section -->
+                        <div class="profile-info">
+                            <!-- Username display -->
+                            <h3 class="profile-name text-center" th:text="${username}">Username</h3>
+                            
+                            <!-- Member since information -->
+                            <p class="member-since justify-content-center">
+                                <i class="far fa-calendar-alt"></i> 
+                                Member since: <span th:text="${joinDate}">January 2023</span>
+                            </p>
+                            
+                            <!-- Profile edit form -->
+                            <form class="mt-4">
+                                <div class="row">
+                                    <!-- First name input -->
+                                    <div class="col-md-6 mb-4">
+                                        <label class="form-label">First Name</label>
+                                        <input type="text" class="form-control" value="John" placeholder="Enter first name">
+                                    </div>
+                                    <!-- Last name input -->
+                                    <div class="col-md-6 mb-4">
+                                        <label class="form-label">Last Name</label>
+                                        <input type="text" class="form-control" value="Doe" placeholder="Enter last name">
+                                    </div>
+                                </div>
+                                
+                                <!-- Email input with icon -->
+                                <div class="mb-4">
+                                    <label class="form-label">Email Address</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                        <input type="email" class="form-control" value="user@example.com" placeholder="Enter email address">
+                                    </div>
+                                </div>
+                                
+                                <!-- Password input with icon -->
+                                <div class="mb-4">
+                                    <label class="form-label">Password</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                        <input type="password" class="form-control" value="********" placeholder="Enter new password">
+                                    </div>
+                                    <!-- Password hint -->
+                                    <div class="form-text text-muted mt-2">
+                                        <i class="fas fa-info-circle me-1"></i> Leave blank to keep current password
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Statistics section -->
+                        <div class="profile-stats">
+                            <h5 class="mb-4 text-center fw-semibold" style="color: var(--primary-color);">
+                                <i class="fas fa-chart-line me-2"></i>Your IPL Statistics
+                            </h5>
+                            <div class="row">
+                                <!-- Teams managed stat -->
+                                <div class="col-md-3 col-6 stat-item">
+                                    <div class="stat-value">24</div>
+                                    <div class="stat-label">Teams Managed</div>
+                                </div>
+                                <!-- Players stat -->
+                                <div class="col-md-3 col-6 stat-item">
+                                    <div class="stat-value">156</div>
+                                    <div class="stat-label">Players</div>
+                                </div>
+                                <!-- Trophies won stat -->
+                                <div class="col-md-3 col-6 stat-item">
+                                    <div class="stat-value">3</div>
+                                    <div class="stat-label">Trophies Won</div>
+                                </div>
+                                <!-- Success rate stat -->
+                                <div class="col-md-3 col-6 stat-item">
+                                    <div class="stat-value">98%</div>
+                                    <div class="stat-label">Success Rate</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action buttons -->
+                        <div class="d-flex justify-content-end action-buttons mt-5">
+                            <!-- Save changes button -->
+                            <button class="btn btn-primary me-3">
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                            <!-- Cancel button -->
+                            <a th:href="@{/teams}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i> Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript dependencies -->
+    <!-- Bootstrap JS bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Initialize when DOM content is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate form elements and statistics
+            const profileElements = document.querySelectorAll('.form-control, .btn, .stat-item');
+            
+            // Apply staggered animations
+            profileElements.forEach((element, index) => {
+                element.style.opacity = 0;
+                element.style.transform = 'translateY(20px)';
+                element.style.transition = `all 0.5s ease ${index * 0.1}s`;
+                
+                // Trigger animation after short delay
+                setTimeout(() => {
+                    element.style.opacity = 1;
+                    element.style.transform = 'translateY(0)';
+                }, 100);
+            });
+
+            // Add click effect to buttons
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Visual feedback on click
+                    this.style.transform = 'translateY(1px)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(0)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
